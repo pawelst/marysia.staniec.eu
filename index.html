@@ -1,1 +1,312 @@
-cześć
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cześć, jestem Marysia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦄</text></svg>">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100svh; overflow: hidden; background: #79a6ff; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  canvas { display: block; image-rendering: pixelated; }
+  #world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; }
+  header { position: relative; pointer-events: none; display: grid; justify-items: center; padding-top: max(10px, 2.2svh); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bar {
+    position: fixed; left: 50%; bottom: max(10px, 1.8svh); transform: translateX(-50%);
+    display: flex; padding: 3px; background: #8b8b8b; border: 3px solid #1a1a1a;
+    box-shadow: inset 3px 3px #dcdcdc, inset -3px -3px #555;
+  }
+  .bar button {
+    width: clamp(38px, 11vw, 58px); aspect-ratio: 1; padding: 5px; border: 3px solid; border-color: #444 #e6e6e6 #e6e6e6 #444;
+    border-radius: 0; background: #7a7a7a; cursor: pointer; touch-action: manipulation;
+  }
+  .bar button[aria-pressed=true] { background: #a8a8a8; outline: 4px solid #fff; z-index: 1; }
+  .bar button:focus-visible { outline: 4px solid #ffe14a; z-index: 2; }
+  .bar canvas { min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+  #hint { position: fixed; left: 50%; bottom: calc(max(10px, 1.8svh) + clamp(38px, 11vw, 58px) + 26px); transform: translateX(-50%); pointer-events: none; }
+  @media (max-height: 500px) { .bar button { width: 40px; } }
+</style>
+</head>
+<body>
+<canvas id="world" role="img" aria-label="Wyspa z klocków z tęczą i trzema jednorożcami"></canvas>
+<header>
+  <h1 class="sr">Cześć, jestem Marysia</h1>
+  <p class="sr">Lubię My Little Pony i jednorożce</p>
+  <canvas id="t1" aria-hidden="true"></canvas>
+  <canvas id="t2" aria-hidden="true"></canvas>
+  <canvas id="t3" aria-hidden="true"></canvas>
+</header>
+<canvas id="hint" aria-hidden="true"></canvas>
+<div class="bar" role="group" aria-label="Wybierz klocek"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RAINBOW = ['#e23b3b', '#f58a1f', '#fbd52f', '#58c22e', '#3d9bea', '#8a4fd6', '#f27fb2'];
+const NAMES = ['Czerwony', 'Pomarańczowy', 'Żółty', 'Zielony', 'Niebieski', 'Fioletowy', 'Różowy'];
+
+/* ---------- Pikselowe literki: [wiersz startowy, wiersze] ---------- */
+const S = ['.####', '#....', '.###.', '....#', '####.'], C = ['.###.', '#...#', '#....', '#...#', '.###.'],
+      Z = ['#####', '...#.', '..#..', '.#...', '#####'], E = ['.###.', '#...#', '#####', '#....', '.####'], AC = ['...#.', '..#..', '.....'];
+const FONT = {
+  C: [2, ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.']],
+  M: [2, ['#...#', '##.##', '#.#.#', '#...#', '#...#', '#...#', '#...#']],
+  L: [2, ['#....', '#....', '#....', '#....', '#....', '#....', '#####']],
+  P: [2, ['####.', '#...#', '####.', '#....', '#....', '#....', '#....']],
+  W: [2, ['#...#', '#...#', '#...#', '#...#', '#.#.#', '##.##', '#...#']],
+  a: [4, ['.###.', '....#', '.####', '#...#', '.####']], b: [2, ['#....', '#....', '#.##.', '##..#', '#...#', '#...#', '####.']],
+  c: [4, C], 'ć': [1, [...AC, ...C]], d: [2, ['....#', '....#', '.##.#', '#..##', '#...#', '#...#', '.####']],
+  e: [4, E], 'ę': [4, [...E, '...#.', '...##']], i: [2, ['#', '.', '#', '#', '#', '#', '#']],
+  j: [2, ['..#', '...', '..#', '..#', '..#', '..#', '..#', '##.']], k: [2, ['#...', '#...', '#..#', '#.#.', '##..', '#.#.', '#..#']],
+  l: [2, ['#.', '#.', '#.', '#.', '#.', '#.', '.#']], m: [4, ['##.#.', '#.#.#', '#.#.#', '#...#', '#...#']],
+  n: [4, ['####.', '#...#', '#...#', '#...#', '#...#']], o: [4, ['.###.', '#...#', '#...#', '#...#', '.###.']],
+  r: [4, ['#.##.', '##..#', '#....', '#....', '#....']], s: [4, S], 'ś': [1, [...AC, ...S]],
+  t: [2, ['.#.', '.#.', '###', '.#.', '.#.', '.#.', '.##']], u: [4, ['#...#', '#...#', '#...#', '#...#', '.####']],
+  y: [4, ['#...#', '#...#', '#...#', '.####', '....#', '####.']], z: [4, Z], 'ż': [2, ['..#..', '.....', ...Z]],
+  ',': [8, ['#', '#']], '!': [2, ['#', '#', '#', '#', '#', '.', '#']], ' ': [2, ['...']]
+};
+const textWidth = t => [...t].reduce((w, ch) => w + FONT[ch][1][0].length + 1, -1);
+
+// Napis z cieniem; blocky=true daje litery z klocków z boczną ścianką
+function text(canvas, str, px, colors, blocky) {
+  const dpr = Math.ceil(devicePixelRatio || 1), u = px * dpr, w = textWidth(str) + 1, ctx = canvas.getContext('2d');
+  const rows = blocky ? 9.4 : 11, top = blocky ? 1.75 : 1;
+  canvas.width = w * u; canvas.height = rows * u;
+  canvas.style.width = w * px + 'px'; canvas.style.height = rows * px + 'px';
+  for (const pass of [0, 1]) {
+    let x = 0;
+    [...str].forEach((ch, n) => {
+      const [y0, g] = FONT[ch], color = colors[n % colors.length];
+      g.forEach((row, r) => [...row].forEach((c, k) => {
+        if (c !== '#') return;
+        const X = (x + k) * u, Y = (y0 + r - top) * u;
+        if (!pass) { ctx.fillStyle = blocky ? '#2b2140' : '#22304f'; blocky ? ctx.fillRect(X - u * .22, Y - u * .22, u * 1.44, u * 1.9) : ctx.fillRect(X + u, Y + u, u, u); return; }
+        if (blocky) { ctx.fillStyle = shade(color, .62); ctx.fillRect(X, Y, u, u * 1.42); }
+        ctx.fillStyle = color; ctx.fillRect(X, Y, u + .5, u + .5);
+        if (blocky) { ctx.fillStyle = '#ffffff55'; ctx.fillRect(X, Y, u, u * .2); ctx.fillStyle = '#0000001c'; ctx.fillRect(X + u * .8, Y, u * .2, u); }
+      }));
+      x += g[0].length + 1;
+    });
+  }
+}
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.min(255, Math.round(v * f)).toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------- Tekstury 8x8 ---------- */
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+function tex(fn) {
+  const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d');
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = fn(x, y); g.fillRect(x, y, 1, 1); }
+  return c;
+}
+const noisy = (col, amt = .16) => tex(() => shade(col, 1 - amt / 2 + rnd() * amt));
+const dirt = noisy('#8f6442', .35), stone = noisy('#8a8a8a', .25), leaves = noisy('#3f9a35', .5), sand = noisy('#e8d9a0', .14);
+const grassSide = tex((x, y) => y < 2 || (y === 2 && x % 3) ? shade('#6abf3f', .9 + rnd() * .2) : shade('#8f6442', .8 + rnd() * .35));
+const TYPES = {
+  grass: [noisy('#74cc45', .2), grassSide], dirt: [dirt, dirt], stone: [stone, stone], leaves: [leaves, leaves], sand: [sand, sand],
+  water: [tex((x, y) => shade('#3f7fe8', (y + (x >> 2)) % 4 ? 1 : 1.25)), noisy('#3f7fe8', .1)],
+  log: [noisy('#b08a55', .2), tex(x => shade('#6e4f2c', x % 3 ? 1 : .75))]
+};
+RAINBOW.forEach((c, i) => { const t = tex((x, y) => shade(c, (x + y) % 2 ? .97 + rnd() * .08 : .9 + rnd() * .1)); TYPES['w' + i] = [t, t]; });
+
+function cube(ctx, x, y, h, v, top, side) {
+  ctx.imageSmoothingEnabled = false;
+  const face = (img, a, b, c, d, e, f, dark) => {
+    ctx.setTransform(a / 8, b / 8, c / 8, d / 8, e, f);
+    ctx.drawImage(img, 0, 0, 8.06, 8.06);
+    if (dark) { ctx.fillStyle = `rgba(16,8,48,${dark})`; ctx.fillRect(0, 0, 8.06, 8.06); }
+  };
+  face(side, h, h / 2, 0, v, x - h, y + h / 2, .2);
+  face(side, h, -h / 2, 0, v, x, y + h, .4);
+  face(top, h, h / 2, -h, h / 2, x, y, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+function sprite(type, h, v) {
+  const c = document.createElement('canvas'); c.width = 2 * h + 2; c.height = h + v + 2;
+  cube(c.getContext('2d'), h + 1, 1, h, v, ...TYPES[type]); return c;
+}
+
+/* ---------- Świat ---------- */
+const N = 15, ground = [], blocks = new Map(), key = (x, y, z) => `${x},${y},${z}`;
+const put = (x, y, z, t) => blocks.set(key(x, y, z), { x, y, z, t });
+const pond = (x, y) => Math.hypot(x - 3.2, (y - 12) * 1.1) < 1.9;
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  const edge = x === N - 1 || y === N - 1;
+  if (edge) {
+    const deep = 2 + Math.floor(rnd() * 1.5);
+    for (let d = deep; d >= 1; d--) ground.push({ x, y, z: -1 - d, t: d > 1 ? 'stone' : 'dirt' });
+  }
+  ground.push({ x, y, z: -1, t: pond(x, y) ? 'water' : pond(x - 1, y) || pond(x + 1, y) || pond(x, y - 1) || pond(x, y + 1) ? 'sand' : 'grass' });
+}
+ground.sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
+for (let x = 0; x < N; x++) for (let z = 0; z < 8; z++) {      // tęcza
+  const band = Math.floor(7.6 - Math.hypot(x - 7, z));
+  if (band >= 0 && band < 6) put(x, 1, z, 'w' + band);
+}
+for (let z = 0; z < 3; z++) put(1, 7, z, 'log');                // drzewo
+for (let x = 0; x < 3; x++) for (let y = 6; y < 9; y++) for (let z = 3; z < 5; z++) if (z < 4 || (x === 1 || y === 7)) put(x, y, z, 'leaves');
+const flowers = [[5, 9, 0], [12, 4, 6], [13, 12, 2], [7, 13, 5], [12, 9, 4], [4, 5, 6], [13, 8, 0], [9, 13, 2], [3, 9, 5]];
+
+/* ---------- Jednorożce z małych klocków ---------- */
+const U = 5;
+function unicornModel(coat, mane, back) {
+  const m = new Map(), box = (x, y, z, w, d, h, c) => {
+    for (let i = x; i < x + w; i++) for (let j = y; j < y + d; j++) for (let k = z; k < z + h; k++) m.set(key(i, j, k), [i, j, k, typeof c === 'function' ? c(i, j, k) : c]);
+  };
+  const legs = (i, j, k) => k < 1 ? mane[0] : coat, r = (i, j, k) => mane[(k >> 1) % mane.length];
+  for (const x of [2, 9]) for (const y of [0, 3]) box(x, y, 0, 2, 2, 4, legs);
+  box(2, 0, 4, 9, 5, 5, coat); box(9, 1, 8, 3, 3, 4, coat);
+  box(9, 0, 11, 6, 5, 5, coat); box(15, 1, 11, 2, 3, 3, shade(coat, .93));
+  box(8, 0, 8, 2, 5, 9, r); box(9, 1, 16, 3, 3, 1, mane[mane.length - 1]);
+  box(-1, 1, 1, 3, 3, 7, r);
+  box(9, 0, 16, 1, 1, 2, coat); box(9, 4, 16, 1, 1, 2, coat);
+  box(13, 2, 16, 1, 1, 5, (i, j, k) => k % 2 ? '#ffd23c' : '#fff0a8');
+  box(12, 4, 13, 2, 1, 2, '#2a1745'); box(12, 4, 14, 1, 1, 1, '#ffffff');
+  box(14, 0, 13, 1, 1, 2, '#2a1745'); box(11, 4, 12, 1, 1, 1, '#ff9cc4');
+  box(5, 4, 6, 2, 1, 1, mane[0]);
+  return [...m.values()].map(([i, j, k, c]) => [back ? 16 - i : i, j, k, c]).sort((a, b) => a[1] - b[1] || a[0] - b[0] || a[2] - b[2]);
+}
+const herd = [
+  { x: 3, y: 4, name: 'różowy', vox: unicornModel('#ffb8d6', ['#8a4fd6', '#b57cf0', '#6f9cf7']) },
+  { x: 8, y: 7, name: 'tęczowy', vox: unicornModel('#ffffff', RAINBOW.slice(0, 6)) },
+  { x: 6, y: 11, name: 'żółty', vox: unicornModel('#ffe98a', ['#f2508f', '#ff8fbd', '#ff8557'], true) }
+].map(u => ({ ...u, t0: -9 }));
+const reserved = (x, y, z) => z < 5 && herd.some(u => y === u.y && x >= u.x && x < u.x + 4);
+
+/* ---------- Rysowanie ---------- */
+const cv = $('#world'), ctx = cv.getContext('2d');
+let W, H, h, v, ox, oy, dpr, sprites = {}, order = [], hover = null, tool = 0, bits = [];
+const P = (x, y, z) => [ox + (x - y) * h, oy + (x + y) * h / 2 - z * v];
+const reorder = () => { order = [...blocks.values(), ...herd.map(u => ({ ...u, z: 0, u }))].sort((a, b) => a.y - b.y || a.x - b.x || a.z - b.z); };
+
+function layout() {
+  dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+  const low = innerHeight < 500, vw = innerWidth * .94;
+  const big = Math.max(3, Math.floor(Math.min(vw / 38, innerHeight * (low ? .013 : .016))));
+  const small = Math.max(1, Math.min(Math.floor(vw / textWidth('Lubię My Little Pony i jednorożce')), Math.round(big / 3.4)));
+  text($('#t1'), 'Cześć, jestem', low ? 2 : small + (vw > 700 ? 0 : 1), ['#ffffff']);
+  text($('#t2'), 'Marysia', big, RAINBOW, true);
+  text($('#t3'), 'Lubię My Little Pony i jednorożce', small, ['#ffff55']);
+  text($('#hint'), 'Wybierz kolor i buduj!', Math.max(1, Math.min(2, small)), ['#ffffff']);
+  $('#hint').hidden = low; $('#hint').style.display = low ? 'none' : '';
+  const top = $('header').getBoundingClientRect().bottom, bottom = $('.bar').getBoundingClientRect().top - (low ? 4 : 34);
+  h = Math.max(8, 2 * Math.floor(Math.min(W * .97 / (2 * N), (bottom - top) * dpr / 22.6) / 2)); v = Math.round(h * 1.18);
+  ox = W / 2; oy = Math.round((top + bottom) / 2 * dpr - h * 5.2);
+  sprites = {}; for (const t in TYPES) sprites[t] = sprite(t, h, v);
+  const q = 8, qv = 9.4;
+  for (const u of herd) {
+    const c = document.createElement('canvas'); c.width = 24 * q; c.height = 23 * q / 2 + 22 * qv; const g = c.getContext('2d');
+    u.ox = 5.5 * q; u.oy = 21 * qv + 4;
+    for (const [i, j, k, col] of u.vox) {
+      const X = u.ox + (i - j) * q, Y = u.oy + (i + j) * q / 2 - (k + 1) * qv;
+      const f = (c, ...p) => { g.fillStyle = g.strokeStyle = c; g.lineWidth = .8; g.beginPath(); p.forEach(([a, b]) => g.lineTo(X + a, Y + b)); g.closePath(); g.fill(); g.stroke(); };
+      f(shade(col, .86), [-q, q / 2], [0, q], [0, q + qv], [-q, q / 2 + qv]);
+      f(shade(col, .7), [q, q / 2], [0, q], [0, q + qv], [q, q / 2 + qv]);
+      f(col, [0, 0], [q, q / 2], [0, q], [-q, q / 2]);
+    }
+    u.img = c; u.k = h / U / q;
+  }
+}
+
+function drawUnicorn(u, now) {
+  const p = Math.min(1, (now - u.t0) / 650), z = p < 1 ? Math.sin(p * Math.PI) * 1.7 : 0;
+  const [sx, sy] = P(u.x, u.y, 0);
+  ctx.fillStyle = 'rgba(20,60,20,.28)'; ctx.beginPath();
+  [[.2, 0], [3.3, 0], [3.3, 1], [.2, 1]].forEach(([a, b]) => ctx.lineTo(...P(u.x + a, u.y + b, 0))); ctx.fill();
+  const w = u.img.width * u.k, hh = u.img.height * u.k;
+  ctx.imageSmoothingEnabled = true;
+  u.box = [sx - u.ox * u.k, sy - u.oy * u.k - z * v, w, hh];
+  ctx.drawImage(u.img, ...u.box);
+}
+function pixelFlower(x, y, c) {
+  const [sx, sy] = P(x + .5, y + .5, 0), s = h / 8;
+  const r = (col, a, b, w, d) => { ctx.fillStyle = col; ctx.fillRect(Math.round(sx + a * s), Math.round(sy + b * s), Math.ceil(w * s), Math.ceil(d * s)); };
+  r('#2f8a2a', -.5, -4, 1, 4); r(RAINBOW[c], -1.5, -7, 3, 3); r(RAINBOW[c], -2.5, -6, 5, 1); r('#fff6c0', -.5, -6, 1, 1);
+}
+function sky(now) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6d9eff'); g.addColorStop(1, '#cfe4ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const s = Math.round(Math.min(W, H) * .1); const sy = H * (W < H ? .27 : .09); ctx.fillStyle = '#fff3a0'; ctx.fillRect(W * .86 - s * .6, sy, s * 1.2, s * 1.2); ctx.fillStyle = '#fffbe0'; ctx.fillRect(W * .86 - s * .45, sy + s * .15, s * .9, s * .9);
+  const c = Math.round(Math.max(W, H) / 60); ctx.fillStyle = '#ffffffc8';
+  [[.05, .37, 1], [.7, .34, .7], [.33, .62, 1.3], [.85, .55, .9]].forEach(([a, b, k]) => {
+    const x = Math.round((a * W * 1.3 + (calm ? 0 : now * .006 * k * dpr)) % (W * 1.3) - W * .15), y = Math.round(b * H);
+    ctx.fillRect(x, y, c * 9, c); ctx.fillRect(x + c * 2, y - c, c * 5, c); ctx.fillRect(x - c * 2, y + c, c * 10, c);
+  });
+}
+function frame(now) {
+  sky(now);
+  for (const b of ground) { const [x, y] = P(b.x, b.y, b.z + 1); ctx.drawImage(sprites[b.t], x - h - 1, y - 1); }
+  for (const [x, y, c] of flowers) if (!blocks.has(key(x, y, 0))) pixelFlower(x, y, c);
+  for (const b of order) {
+    if (b.u) { drawUnicorn(b.u, now); continue; }
+    const [x, y] = P(b.x, b.y, b.z + 1), pop = b.born && !calm ? Math.max(0, 1 - (now - b.born) / 160) : 0;
+    ctx.drawImage(sprites[b.t], x - h - 1, y - 1 - pop * h);
+  }
+  if (hover) {
+    const [x, y] = P(hover.x, hover.y, hover.z + 1); ctx.strokeStyle = tool < 7 ? '#fff' : '#ff3b3b'; ctx.lineWidth = 2 * dpr; ctx.beginPath();
+    [[0, 0], [h, h / 2], [h, h / 2 + v], [0, h + v], [-h, h / 2 + v], [-h, h / 2]].forEach(([a, b]) => ctx.lineTo(x + a, y + b)); ctx.closePath();
+    ctx.moveTo(x - h, y + h / 2); ctx.lineTo(x, y + h); ctx.lineTo(x + h, y + h / 2); ctx.moveTo(x, y + h); ctx.lineTo(x, y + h + v); ctx.stroke();
+  }
+  bits = bits.filter(b => now - b.t < 800);
+  for (const b of bits) { const t = (now - b.t) / 1000, s = h * b.s; ctx.fillStyle = b.c; ctx.fillRect(b.x + b.vx * t * h, b.y + (b.vy * t + 14 * t * t) * h, s, s); }
+  requestAnimationFrame(frame);
+}
+function burst(x, y, colors, n) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) bits.push({ x, y, t: performance.now(), c: colors[i % colors.length], s: .15 + Math.random() * .2, vx: (Math.random() - .5) * 9, vy: -3 - Math.random() * 6 });
+}
+
+/* ---------- Klikanie ---------- */
+function pick(e) {
+  const px = e.clientX * dpr, py = e.clientY * dpr;
+  for (const b of [...order].reverse().concat([...ground].reverse())) {
+    if (b.u) {
+      const [x, y, w, hh] = b.u.box || [0, 0, 0, 0];
+      if (px > x + w * .12 && px < x + w * .9 && py > y + hh * .15 && py < y + hh * .95 && b.u.img.getContext('2d').getImageData((px - x) / b.u.k, (py - y) / b.u.k, 1, 1).data[3]) return { unicorn: b.u };
+      continue;
+    }
+    const [x, y] = P(b.x, b.y, b.z + 1), dx = Math.abs(px - x), dy = py - y;
+    if (dx > h || dy < dx / 2 || dy > h - dx / 2 + v) continue;
+    const face = dy <= h - dx / 2 ? [0, 0, 1] : px < x ? [0, 1, 0] : [1, 0, 0];
+    return { block: b, x: b.x + face[0], y: b.y + face[1], z: b.z + face[2] };
+  }
+}
+function target(e) {
+  const hit = pick(e); if (!hit || hit.unicorn) return hit;
+  if (tool === 7) return hit.block.z >= 0 ? hit.block : null;
+  const { x, y, z } = hit;
+  return x < N && y < N && z >= 0 && z < 9 && !reserved(x, y, z) && !blocks.has(key(x, y, z)) ? { x, y, z } : null;
+}
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const t = target(e); hover = t && !t.unicorn ? t : null; } });
+cv.addEventListener('pointerleave', () => hover = null);
+cv.addEventListener('click', e => {
+  const t = target(e); if (!t) return;
+  if (t.unicorn) { if (!calm) t.unicorn.t0 = performance.now(); burst(e.clientX * dpr, e.clientY * dpr, RAINBOW, 26); return; }
+  const [x, y] = P(t.x + .5, t.y + .5, t.z + .5);
+  if (tool === 7) { blocks.delete(key(t.x, t.y, t.z)); burst(x, y, t.t[0] === 'w' ? [RAINBOW[t.t[1]]] : ['#6e4f2c', '#3f9a35'], 12); hover = null; }
+  else { put(t.x, t.y, t.z, 'w' + tool); blocks.get(key(t.x, t.y, t.z)).born = performance.now(); }
+  reorder();
+});
+
+/* ---------- Pasek klocków ---------- */
+const bar = $('.bar'), choose = i => { tool = i; hover = null; [...bar.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); };
+for (let i = 0; i < 8; i++) {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', i < 7 ? NAMES[i] + ' klocek' : 'Kilof: usuń klocek');
+  let c;
+  if (i < 7) c = sprite('w' + i, 20, 23);
+  else {
+    c = document.createElement('canvas'); c.width = c.height = 11; const g = c.getContext('2d');
+    ['..#####....', '.#+++++##..', '..####++#..', '.....#o++#.', '....#o##+#.', '...#o#.#+#.', '..#o#..#+#.', '.#o#...#+#.', '#o#.....#..', '##.........']
+      .forEach((r, y) => [...r].forEach((p, x) => { if (p !== '.') { g.fillStyle = { '#': '#2a2a3a', '+': '#5fe6e0', o: '#a8743a' }[p]; g.fillRect(x, y, 1, 1); } }));
+  }
+  b.append(c); b.onclick = () => choose(i); bar.append(b);
+}
+addEventListener('keydown', e => { if (e.key >= '1' && e.key <= '8') choose(e.key - 1); });
+choose(0); reorder(); layout(); addEventListener('resize', layout); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

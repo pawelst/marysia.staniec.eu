@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cześć, jestem Marysia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦄</text></svg>">
+<style>
+  :root {
+    --plum: #4a1d6b;
+    --band: clamp(8px, 1.9vmin, 20px);
+    --hill: clamp(150px, 27svh, 270px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+    color: var(--plum);
+    background: linear-gradient(#5cc3f5, #a9e2fb 48%, #ffe0f0 82%);
+    font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Baloo 2", Nunito, "Trebuchet MS", sans-serif;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  /* Tęcza: siedem pasków z cieni wewnętrznych */
+  .arch {
+    position: absolute;
+    left: 50%;
+    top: 4svh;
+    bottom: calc(var(--band) * -8); /* płaski spód chowa się za wzgórzem */
+    width: min(95vw, 125svh, 1100px);
+    transform: translateX(-50%);
+    border-radius: 9999px 9999px 0 0;
+    background: linear-gradient(#ffffffb8, #ffffff40);
+    box-shadow:
+      inset 0 0 0 calc(var(--band) * 1) #f4364c,
+      inset 0 0 0 calc(var(--band) * 2) #ff8a1f,
+      inset 0 0 0 calc(var(--band) * 3) #ffd52e,
+      inset 0 0 0 calc(var(--band) * 4) #3ecb5a,
+      inset 0 0 0 calc(var(--band) * 5) #27b4f0,
+      inset 0 0 0 calc(var(--band) * 6) #4b63e6,
+      inset 0 0 0 calc(var(--band) * 7) #a946dd;
+  }
+
+  .cloud { position: absolute; width: min(190px, 30vw); overflow: visible; fill: #fff; animation: drift 9s ease-in-out infinite alternate; }
+  .c1 { left: -30px; top: 9svh; }
+  .c2 { right: -40px; top: 20svh; width: min(230px, 34vw); animation-duration: 12s; }
+  .c3 { left: 3vw; top: 44svh; width: min(130px, 24vw); animation-duration: 14s; }
+  @keyframes drift { to { transform: translateX(36px); } }
+
+  .hello {
+    position: absolute;
+    left: 50%;
+    top: calc(4svh + var(--band) * 7 + clamp(20px, 5.5svh, 64px));
+    width: min(66vw, 680px);
+    transform: translateX(-50%);
+  }
+  h1 { font-size: clamp(1.35rem, 4vmin, 2.4rem); font-weight: 800; line-height: 1.1; }
+  .name {
+    display: block;
+    margin: .04em 0 .12em;
+    font-size: clamp(3.2rem, 17vmin, 9rem);
+    font-weight: 900;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  /* Dwie warstwy: białe obwódki pod spodem, kolory na wierzchu.
+     Dzięki temu obwódka jednej litery nie zasłania sąsiedniej. */
+  .name { position: relative; }
+  .back { position: absolute; inset: 0; }
+  .front { position: relative; }
+  .name b {
+    display: inline-block;
+    margin: -.2em calc(.015em - .1em);
+    padding: .2em .1em; /* zapas, żeby nic nie ucinało ogonka „y” */
+    font-weight: inherit;
+    color: var(--c);
+    animation: wave 2.8s ease-in-out infinite;
+    animation-delay: calc(var(--i) * .13s);
+  }
+  .back b {
+    color: #fff;
+    -webkit-text-stroke: .13em #fff;
+  }
+  @keyframes wave { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-.09em) rotate(-3deg); } }
+  .hello p { font-size: clamp(1.15rem, 3.6vmin, 2.1rem); line-height: 1.3; text-wrap: balance; }
+
+  .hills { position: absolute; inset: auto 0 0; width: 100%; height: var(--hill); }
+
+  .herd {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(26px, 5svh, 54px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: min(100vw, 1000px);
+    transform: translateX(-50%);
+  }
+  .uni {
+    flex: 0 1 auto;
+    width: min(31%, 31svh);
+    padding: 0;
+    border: 0;
+    border-radius: 40px;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .uni.big { width: min(42%, 39svh); margin: 0 -1%; }
+  .uni:focus-visible { outline: 5px solid #fff; }
+  .uni svg { display: block; width: 100%; overflow: visible; }
+  .uni.left svg { transform: scaleX(-1); }
+  .wing { transform-box: fill-box; transform-origin: 90% 90%; animation: flap 1.6s ease-in-out infinite alternate; }
+  @keyframes flap { to { transform: rotate(14deg); } }
+
+  .hint { position: absolute; inset: auto 0 max(6px, 1svh); font-size: clamp(.9rem, 2.2vmin, 1.1rem); color: #0d4a2a; }
+
+  .star { position: fixed; z-index: 9; pointer-events: none; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Telefon pionowo: duży jednorożec na górze, dwa małe pod nim */
+  @media (max-aspect-ratio: 3/4) {
+    :root { --hill: 40svh; }
+    .name { font-size: min(15vw, 9rem); }
+    .herd { flex-wrap: wrap; }
+    .uni { width: min(44%, 24svh); }
+    .uni.big { order: -1; width: min(64%, 28svh); margin: 0 18% -7%; }
+    .c2 { top: 1svh; }
+    .c3 { top: 50svh; }
+  }
+  /* Telefon poziomo */
+  @media (max-height: 500px) {
+    .hello { top: calc(4svh + var(--band) * 7 + 12px); }
+    .name { font-size: 3.2rem; margin: 0; }
+    .herd { bottom: 6px; }
+    .uni { width: 27svh; }
+    .uni.big { width: 36svh; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- Rysunek jednorożca. Kolory przychodzą ze zmiennych CSS. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="unicorn" viewBox="0 0 280 290">
+    <g fill="none" stroke-width="17" stroke-linecap="round">
+      <path stroke="var(--m1)" d="M84 178C50 146 14 172 22 212C26 236 18 248 8 254"/>
+      <path stroke="var(--m2)" d="M84 184C56 158 28 182 36 218C40 240 32 254 22 262"/>
+      <path stroke="var(--m3)" d="M84 190C64 172 42 192 50 224C53 242 48 256 38 266"/>
+      <path stroke="var(--m4)" d="M84 196C72 186 57 202 63 228C65 242 62 252 55 262"/>
+    </g>
+    <g fill="var(--shade)">
+      <path d="M96 210h27v58a8 8 0 0 1-8 8h-11a8 8 0 0 1-8-8z"/>
+      <path d="M166 210h27v58a8 8 0 0 1-8 8h-11a8 8 0 0 1-8-8z"/>
+    </g>
+    <path fill="var(--shade)" d="M158 78C148 52 154 38 162 32C176 42 184 56 182 74z"/>
+    <path fill="var(--coat)" d="M70 196C70 164 98 154 126 156C144 156 148 146 150 124L212 146C206 168 206 178 204 196C201 226 176 238 138 238C96 238 70 226 70 196z"/>
+    <g fill="var(--coat)">
+      <path d="M74 200h31v72a9 9 0 0 1-9 9H83a9 9 0 0 1-9-9z"/>
+      <path d="M142 214h31v58a9 9 0 0 1-9 9h-13a9 9 0 0 1-9-9z"/>
+    </g>
+    <g fill="var(--m1)">
+      <path d="M74 262h31v10a9 9 0 0 1-9 9H83a9 9 0 0 1-9-9z"/>
+      <path d="M142 262h31v10a9 9 0 0 1-9 9h-13a9 9 0 0 1-9-9z"/>
+    </g>
+    <path fill="var(--m1)" transform="translate(-4 7)" d="M100 212C84 200 86 187 94 187Q99 187 100 193Q101 187 106 187C114 187 116 200 100 212z"/>
+    <path fill="#ffc928" d="M196 68L236 6L222 76z"/>
+    <path stroke="#fff3b8" stroke-width="5" stroke-linecap="round" d="M206 57L221 66M215 42L227 49M224 28L231 32"/>
+    <path fill="var(--coat)" d="M144 110C144 78 170 62 198 62C230 62 246 82 250 106C268 112 272 124 268 136C263 152 244 156 226 154C214 160 204 160 194 160C164 160 144 142 144 110z"/>
+    <path fill="var(--coat)" d="M170 80C162 54 170 40 180 34C194 46 200 60 196 76z"/>
+    <path fill="var(--blush)" d="M177 72C174 58 177 50 181 46C188 54 191 63 189 72z"/>
+    <ellipse cx="205" cy="136" rx="13" ry="8" fill="var(--blush)"/>
+    <ellipse cx="221" cy="108" rx="11" ry="16" fill="#3a1657"/>
+    <circle cx="225" cy="101" r="5" fill="#fff"/>
+    <circle cx="218" cy="115" r="2.6" fill="#fff"/>
+    <path fill="none" stroke="#3a1657" stroke-width="4" stroke-linecap="round" d="M211 98L201 92M210 106L199 104"/>
+    <circle cx="257" cy="122" r="2.8" fill="#3a1657"/>
+    <path fill="none" stroke="#3a1657" stroke-width="4" stroke-linecap="round" d="M233 137Q244 146 255 138"/>
+    <g fill="none" stroke-width="17" stroke-linecap="round">
+      <path stroke="var(--m1)" d="M182 62C140 44 110 80 114 128C116 150 106 158 98 168"/>
+      <path stroke="var(--m2)" d="M184 68C148 56 124 88 128 134C130 158 122 168 113 179"/>
+      <path stroke="var(--m3)" d="M186 74C156 66 138 96 142 140C144 162 138 174 129 184"/>
+      <path stroke="var(--m4)" d="M188 78C166 76 152 102 156 142C158 162 153 174 146 184"/>
+      <path stroke="var(--m5)" d="M192 72C178 78 170 94 172 112"/>
+    </g>
+  </symbol>
+  <symbol id="cloud" viewBox="0 0 200 100" overflow="visible"><path d="M40 90a30 30 0 0 1 0-60 44 44 0 0 1 82-8 34 34 0 0 1 44 22 24 24 0 0 1-4 46z"/></symbol>
+</svg>
+
+<svg class="cloud c1" viewBox="0 0 200 100" aria-hidden="true"><use href="#cloud"/></svg>
+<svg class="cloud c2" viewBox="0 0 200 100" aria-hidden="true"><use href="#cloud"/></svg>
+<div class="arch"></div>
+<svg class="cloud c3" viewBox="0 0 200 100" aria-hidden="true"><use href="#cloud"/></svg>
+
+<main class="hello">
+  <h1>
+    Cześć, jestem
+    <span class="sr">Marysia</span>
+    <span class="name" aria-hidden="true">
+      <span class="back"><b style="--i:0">M</b><b style="--i:1">a</b><b style="--i:2">r</b><b style="--i:3">y</b><b style="--i:4">s</b><b style="--i:5">i</b><b style="--i:6">a</b></span>
+      <span class="front"><b style="--i:0;--c:#f4364c">M</b><b style="--i:1;--c:#f97a0c">a</b><b style="--i:2;--c:#f2b200">r</b><b style="--i:3;--c:#2bb84a">y</b><b style="--i:4;--c:#149fe0">s</b><b style="--i:5;--c:#4b63e6">i</b><b style="--i:6;--c:#a946dd">a</b></span>
+    </span>
+  </h1>
+  <p>Lubię My Little Pony i&nbsp;jednorożce</p>
+</main>
+
+<svg class="hills" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#8fe08a" d="M0 90C160 10 330 20 520 80S860 130 1000 40V240H0z"/>
+  <path fill="#5ccb72" d="M0 150C220 80 420 90 600 130S880 160 1000 110V240H0z"/>
+</svg>
+
+<div class="herd">
+  <button class="uni" aria-label="Różowy jednorożec" style="--coat:#ffc4de;--shade:#f7a3c9;--blush:#ff7fb2;--m1:#8b4be0;--m2:#b06cf0;--m3:#5f8df5;--m4:#8fd0ff;--m5:#b06cf0">
+    <svg viewBox="0 0 280 290" aria-hidden="true"><use href="#unicorn"/></svg>
+  </button>
+  <button class="uni big" aria-label="Tęczowy jednorożec ze skrzydłami" style="--coat:#ffffff;--shade:#e3d8f5;--blush:#ffb3d1;--m1:#f4364c;--m2:#ff9a1f;--m3:#ffd52e;--m4:#3ecb5a;--m5:#27b4f0">
+    <svg viewBox="0 0 280 290" aria-hidden="true">
+      <use href="#unicorn"/>
+      <g class="wing">
+        <path fill="#27b4f0" d="M150 204C112 206 62 178 48 122C84 130 134 152 156 190z"/>
+        <path fill="#7fd6ff" d="M150 204C122 202 84 178 72 140C102 146 140 166 156 190z"/>
+        <path fill="#d3f2ff" d="M150 204C132 200 106 182 98 158C120 162 146 176 156 190z"/>
+      </g>
+    </svg>
+  </button>
+  <button class="uni left" aria-label="Żółty jednorożec" style="--coat:#fff0a3;--shade:#f5d873;--blush:#ffb37a;--m1:#ff4f93;--m2:#ff86b8;--m3:#ffb3d4;--m4:#ff7a59;--m5:#ff86b8">
+    <svg viewBox="0 0 280 290" aria-hidden="true"><use href="#unicorn"/></svg>
+  </button>
+</div>
+
+<p class="hint">Kliknij jednorożca!</p>
+
+<script>
+  const COLORS = ['#f4364c', '#ff8a1f', '#ffd52e', '#3ecb5a', '#27b4f0', '#4b63e6', '#a946dd'];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const pick = (min, max) => min + Math.random() * (max - min);
+
+  function star(x, y, spread) {
+    const size = pick(16, 38);
+    const el = document.createElement('div');
+    el.className = 'star';
+    el.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="${COLORS[Math.floor(pick(0, 7))]}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2l3 6.6 7 .8-5.200 4.900 1.400 7.100L12 17.800 5.800 21.400l1.400-7.100L2 9.400l7-.8z"/></svg>`;
+    document.body.append(el);
+    const dx = pick(-spread, spread), dy = pick(-spread, spread * .3);
+    el.animate([
+      { transform: 'scale(.2)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(1) rotate(${pick(-180, 180)}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(${dx * 1.2}px, ${dy + 130}px) scale(.5) rotate(${pick(-360, 360)}deg)`, opacity: 0 }
+    ], { duration: pick(900, 1600), easing: 'ease-out' }).onfinish = () => el.remove();
+  }
+
+  function burst(x, y, count, spread) {
+    if (calm.matches) return;
+    for (let i = 0; i < count; i++) star(x, y, spread);
+  }
+
+  document.querySelectorAll('.uni').forEach(uni => uni.addEventListener('click', () => {
+    const r = uni.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * .3, 24, 210);
+    if (calm.matches) return;
+    uni.animate([
+      { transform: 'none' },
+      { transform: 'scale(1.06, .9)', offset: .15 },
+      { transform: 'translateY(-38%) rotate(-7deg)', offset: .5 },
+      { transform: 'scale(1.06, .92)', offset: .85 },
+      { transform: 'none' }
+    ], { duration: 850, easing: 'ease-in-out' });
+  }));
+
+  // Gwiazdki lecą też za palcem i myszką
+  let last = 0;
+  addEventListener('pointermove', e => {
+    if (e.timeStamp - last < 70) return;
+    last = e.timeStamp;
+    burst(e.clientX, e.clientY, 1, 40);
+  });
+  addEventListener('pointerdown', e => { if (!e.target.closest('.uni')) burst(e.clientX, e.clientY, 10, 110); });
+</script>
+</body>
+</html>

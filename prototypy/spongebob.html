@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cześć, jestem Marysia (pod wodą)</title>
+<style>
+  :root { --ink: #1d1830; --sand: clamp(110px, 24svh, 230px); }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    position: relative; height: 100svh; overflow: hidden; background: linear-gradient(#1597cf, #37c3de 55%, #8fe6dc);
+    font-family: "Chalkboard SE", "Comic Neue", "Comic Sans MS", "Marker Felt", sans-serif; font-weight: 700; color: var(--ink); touch-action: manipulation;
+  }
+  svg { display: block; overflow: visible; }
+  .flowers, .rainbow, .ground, .house, .kelp, .horse, .jelly { position: absolute; }
+  .flowers { inset: 0; width: 100%; height: 100%; }
+  .flowers use { opacity: .5; }
+  .rainbow { left: 50%; bottom: calc(var(--sand) * .5); width: min(118vw, 128svh, 1250px); transform: translateX(-50%); }
+  .ground { inset: auto 0 0; width: 100%; height: var(--sand); }
+  .house { left: 50%; bottom: calc(var(--sand) * .42); height: 41svh; transform: translateX(-50%); }
+  .kelp { bottom: calc(var(--sand) * .5); height: 34svh; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite alternate; }
+  .k1 { left: 3vw; } .k2 { right: 4vw; height: 27svh; animation-delay: -2s; }
+  @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+
+  .horse { padding: 0; border: 0; background: none; cursor: pointer; height: 36svh; aspect-ratio: 220 / 330; border-radius: 40px; -webkit-tap-highlight-color: transparent; }
+  .horse:focus-visible { outline: 4px dashed #fff; }
+  .horse svg { height: 100%; width: 100%; animation: float 3.4s ease-in-out infinite alternate; }
+  .horse.flip { transform: scaleX(-1); }
+  .h1 { left: max(4vw, calc(50% - 560px)); bottom: calc(var(--sand) * .45); height: 42svh; }
+  .h2 { right: max(4vw, calc(50% - 560px)); bottom: calc(var(--sand) * .62); }
+  .h2 svg { animation-delay: -1.7s; }
+  @keyframes float { from { transform: translateY(5%) rotate(-2deg); } to { transform: translateY(-5%) rotate(3deg); } }
+  .fin { transform-box: fill-box; transform-origin: 100% 40%; animation: fin .5s ease-in-out infinite alternate; }
+  @keyframes fin { to { transform: rotate(22deg) scaleY(.85); } }
+  .jelly { width: clamp(46px, 8vmin, 84px); animation: jelly 7s ease-in-out infinite alternate; }
+  .j1 { left: 9vw; top: 12svh; } .j2 { right: 10vw; top: 25svh; animation-delay: -3s; }
+  @keyframes jelly { to { transform: translate(30px, 34px) rotate(12deg); } }
+
+  .title { position: relative; width: min(92vw, 760px, 88svh); margin: 0 auto; padding-top: 3svh; text-align: center; pointer-events: none; }
+  h1 { font-size: clamp(1.5rem, 4.6vmin, 2.8rem); line-height: 1.1; color: #fff; -webkit-text-stroke: .22em var(--ink); paint-order: stroke fill; }
+  h1 svg { width: 100%; margin-top: .1em; }
+  .plank { position: relative; width: max-content; max-width: 100%; margin: .2em auto 0; padding: .5em 1.4em .55em; font-size: clamp(1.05rem, 3.2vmin, 1.8rem); line-height: 1.2; transform: rotate(-1.6deg); text-wrap: balance; }
+  .plank svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .title { z-index: 2; isolation: isolate; }
+
+  .bubble { position: absolute; z-index: 3; bottom: -120px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation;
+    background: radial-gradient(circle at 32% 28%, #fff 0 9%, #fff0 10%), radial-gradient(circle at 66% 72%, #ffffff70 0 12%, #fff0 13%), radial-gradient(circle, #ffffff18 55%, #ffffff66 100%); box-shadow: 0 0 0 3px #ffffffd9; }
+  .bubble::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
+  .drop { position: absolute; z-index: 4; pointer-events: none; }
+  .hint { position: absolute; z-index: 2; inset: auto 0 max(8px, 1.4svh); text-align: center; font-size: clamp(1rem, 2.5vmin, 1.3rem); pointer-events: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-aspect-ratio: 3/4) {
+    :root { --sand: 25svh; }
+    .title { padding-top: 5svh; }
+    .rainbow { width: 175vw; bottom: 17svh; }
+    .house { height: 30svh; bottom: 19svh; left: 54%; }
+    .h1 { height: 27svh; left: 1vw; bottom: 5svh; } .h2 { height: 23svh; right: 2vw; bottom: 6svh; }
+    .j1 { top: 41svh; left: 6vw; } .j2 { top: 38svh; right: 14vw; }
+  }
+  @media (max-height: 500px) { .title { width: 62svh; padding-top: 1svh; } h1 { font-size: 1.1rem; } .plank { font-size: 1rem; max-width: none; margin-left: 50%; translate: -50%; } .hint { display: none; } .house { height: 34svh; bottom: 6svh; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="flower" viewBox="0 0 100 100" overflow="visible"><path d="M50 44C40 30 34 8 50 4C68 6 62 28 56 44C68 32 92 26 97 42C98 58 74 58 58 53C72 62 82 84 68 92C52 96 50 72 50 58C44 74 28 92 16 82C8 68 28 58 43 53C28 54 4 50 6 34C14 20 36 32 50 44Z"/></symbol>
+    <symbol id="jelly" viewBox="0 0 100 120" overflow="visible">
+      <path fill="none" stroke="#1d1830" stroke-width="11" stroke-linecap="round" d="M28 58q-10 14 0 26t0 26M50 60q-10 14 0 28t0 26M72 58q-10 14 0 26t0 26"/>
+      <path fill="none" stroke="var(--c)" stroke-width="4.500" stroke-linecap="round" d="M28 58q-10 14 0 26t0 26M50 60q-10 14 0 28t0 26M72 58q-10 14 0 26t0 26"/>
+      <path fill="var(--c)" stroke="#1d1830" stroke-width="5" stroke-linejoin="round" d="M8 56C4 22 26 6 50 6S96 22 92 56C84 66 76 66 70 58C62 68 54 68 50 60C44 68 36 68 30 58C24 66 14 66 8 56Z"/>
+      <g fill="#ffffff80"><circle cx="34" cy="28" r="8"/><circle cx="60" cy="22" r="5"/><circle cx="70" cy="42" r="7"/></g>
+    </symbol>
+    <!-- Konik morski z rogiem -->
+    <symbol id="horse" viewBox="0 0 220 330" overflow="visible">
+      <g stroke="#1d1830" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="50" cy="196" r="17" fill="var(--m6)"/><circle cx="42" cy="170" r="20" fill="var(--m5)"/><circle cx="41" cy="139" r="22" fill="var(--m4)"/>
+        <circle cx="46" cy="106" r="24" fill="var(--m3)"/><circle cx="60" cy="73" r="25" fill="var(--m2)"/>
+        <path fill="var(--skin)" d="M74 108C48 156 46 214 84 246C108 266 104 292 86 291C74 290 74 276 84 273C66 262 48 284 60 302C78 326 130 316 134 276C136 250 124 240 134 214C152 196 158 168 148 142C143 126 138 120 140 104Z"/>
+        <path fill="var(--belly)" d="M138 124C152 150 150 184 128 208C112 190 112 146 138 124Z"/>
+        <path fill="none" stroke-width="4" d="M121 156q14 5 29 0M118 174q14 6 29 1M120 191q9 4 20 1"/>
+        <path fill="#ffc928" d="M100 44L128 -22L134 42Z"/><path fill="none" stroke-width="4.500" d="M107 27l26 6M114 8l17 5M121 -8l9 3"/>
+        <path fill="var(--skin)" d="M66 88C62 54 88 36 116 36C146 36 160 54 160 74C176 78 190 76 202 72C212 72 216 104 204 108C186 108 172 112 156 118C142 134 114 138 94 130C76 124 68 108 66 88Z"/>
+        <path fill="none" stroke-width="4.500" d="M170 101Q184 102 193 97"/>
+        <path fill="var(--m1)" d="M70 74C58 44 84 20 108 28C122 34 118 50 104 50C92 50 84 60 84 74C82 84 72 84 70 74Z"/>
+        <path stroke-width="5" d="M98 47L90 36M109 43L106 31M150 47L158 37"/>
+        <circle cx="144" cy="70" r="19" fill="#fff"/><circle cx="113" cy="72" r="22" fill="#fff"/>
+      </g>
+      <circle cx="119" cy="74" r="11.500" fill="var(--eye)"/><circle cx="149" cy="72" r="10" fill="var(--eye)"/><circle cx="121" cy="74" r="6" fill="#1d1830"/><circle cx="151" cy="72" r="5.500" fill="#1d1830"/>
+      <circle cx="117" cy="69" r="3" fill="#fff"/><circle cx="147" cy="67" r="3" fill="#fff"/>
+      <ellipse cx="108" cy="108" rx="11" ry="7" fill="var(--blush)"/>
+      <path class="fin" fill="var(--m4)" stroke="#1d1830" stroke-width="5" stroke-linejoin="round" d="M104 160C84 146 64 152 62 164C68 166 70 170 66 176C74 178 76 182 74 190C88 192 102 180 104 160Z"/>
+    </symbol>
+    <symbol id="kelp" viewBox="0 0 90 300" overflow="visible"><g fill="#2f9d57" stroke="#1d1830" stroke-width="5" stroke-linejoin="round"><path d="M24 300C4 250 34 220 16 170C4 130 26 100 22 60C42 96 30 130 42 170C56 220 30 250 46 300Z"/><path fill="#46c26c" d="M52 300C44 260 70 240 58 200C48 164 72 140 70 104C90 140 74 170 82 204C92 244 66 264 74 300Z"/></g></symbol>
+  </defs>
+</svg>
+
+<svg class="flowers" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g><use href="#flower" fill="#6fe0b8" x="40" y="60" width="150" height="150"/><use href="#flower" fill="#8fe8f5" x="820" y="40" width="170" height="170" transform="rotate(18 905 125)"/><use href="#flower" fill="#7cc7f0" x="610" y="-20" width="110" height="110"/><use href="#flower" fill="#a5f0c8" x="270" y="250" width="110" height="110" transform="rotate(40 325 305)"/><use href="#flower" fill="#6fe0b8" x="700" y="290" width="130" height="130" transform="rotate(-20 765 355)"/><use href="#flower" fill="#8fe8f5" x="-20" y="330" width="130" height="130" transform="rotate(25 45 395)"/><use href="#flower" fill="#7cc7f0" x="250" y="10" width="90" height="90"/></g>
+</svg>
+
+<svg class="rainbow" viewBox="0 0 1000 500" aria-hidden="true"><g id="bands" fill="none"></g></svg>
+<svg class="jelly j1" viewBox="0 0 100 120" style="--c:#ff9bd0" aria-hidden="true"><use href="#jelly"/></svg>
+<svg class="jelly j2" viewBox="0 0 100 120" style="--c:#c9a0ff" aria-hidden="true"><use href="#jelly"/></svg>
+
+<svg class="ground" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#f6e2a0" stroke="#1d1830" stroke-width="5" vector-effect="non-scaling-stroke" d="M-10 50C120 14 260 62 420 40S720 20 830 44S980 30 1010 44V220H-10Z"/>
+  <path fill="#ecd083" d="M-10 130C200 96 420 146 640 118S900 128 1010 104V220H-10Z"/>
+</svg>
+<svg class="kelp k1" viewBox="0 0 90 300" aria-hidden="true"><use href="#kelp"/></svg>
+<svg class="kelp k2" viewBox="0 0 90 300" aria-hidden="true"><use href="#kelp"/></svg>
+
+<!-- Domek w truskawce -->
+<svg class="house" viewBox="0 0 300 380" aria-hidden="true">
+  <g stroke="#1d1830" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#b8c4d2" d="M218 96V60h-8V44h40v16h-8v60z"/>
+    <path fill="#ff4d6a" d="M150 84C226 70 284 112 278 190C272 270 226 338 194 368H106C74 338 28 270 22 190C16 112 74 70 150 84Z"/>
+    <path fill="#e23558" stroke="none" d="M262 130C284 210 236 310 190 364H150C214 316 262 230 262 130Z"/>
+    <path fill="#4cc65a" d="M150 92C128 116 112 106 104 92C84 112 60 104 54 88C76 84 88 70 104 66C124 58 136 62 142 58C138 42 130 34 120 28L140 14C152 28 158 42 160 58C176 58 196 58 210 72C222 84 234 84 248 90C234 108 212 110 198 94C186 110 168 112 150 92Z"/>
+    <path fill="#8fa3b8" d="M112 368V300C112 250 188 250 188 300V368Z"/><path fill="#c3d0de" d="M126 368V304C126 268 174 268 174 304V368Z"/>
+    <circle cx="150" cy="316" r="13" fill="#7fe0f5" stroke-width="5"/><path stroke-width="5" d="M166 340v8"/>
+    <circle cx="82" cy="190" r="31" fill="#c3d0de"/><circle cx="82" cy="190" r="19" fill="#7fe0f5" stroke-width="5"/>
+    <circle cx="210" cy="222" r="27" fill="#c3d0de"/><circle cx="210" cy="222" r="16" fill="#7fe0f5" stroke-width="5"/>
+  </g>
+  <g fill="#ffe27a" stroke="#1d1830" stroke-width="3.500"><ellipse cx="150" cy="140" rx="6" ry="9"/><ellipse cx="110" cy="136" rx="6" ry="9"/><ellipse cx="200" cy="142" rx="6" ry="9"/><ellipse cx="142" cy="190" rx="6" ry="9"/><ellipse cx="250" cy="170" rx="6" ry="9"/><ellipse cx="62" cy="248" rx="6" ry="9"/><ellipse cx="122" cy="236" rx="6" ry="9"/><ellipse cx="226" cy="280" rx="6" ry="9"/><ellipse cx="90" cy="300" rx="6" ry="9"/></g>
+  <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M72 186q3-8 10-9M202 218q2-6 8-7"/>
+</svg>
+
+<button class="horse h1" aria-label="Biały konik morski z rogiem" style="--skin:#fff;--belly:#ffe3f1;--blush:#ffa0c8;--eye:#2c9fe8;--m1:#f4364c;--m2:#ff8a1f;--m3:#ffd52e;--m4:#3ecb5a;--m5:#27b4f0;--m6:#a946dd"><svg viewBox="0 0 220 330" aria-hidden="true"><use href="#horse"/></svg></button>
+<button class="horse h2 flip" aria-label="Różowy konik morski z rogiem" style="--skin:#ff9ccb;--belly:#ffd3e8;--blush:#ff5f9f;--eye:#8a3fd6;--m1:#8a4fe0;--m2:#a86bf0;--m3:#6d8df5;--m4:#5fc4f7;--m5:#7be3d8;--m6:#a86bf0"><svg viewBox="0 0 220 330" aria-hidden="true"><use href="#horse"/></svg></button>
+
+<main class="title">
+  <h1>Cześć, jestem <span class="sr">Marysia</span>
+    <svg id="name" viewBox="0 0 560 176" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"></svg>
+  </h1>
+  <p class="plank">
+    <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#d99a54" stroke="#1d1830" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" d="M6 6L120 3L262 6L396 2L390 18L398 32L391 57L240 55L118 58L4 55L9 38L2 24Z"/><path fill="none" stroke="#a86a30" stroke-width="2.500" vector-effect="non-scaling-stroke" stroke-linecap="round" d="M14 14H90M300 12H380M20 49H70M310 50H384"/></svg>
+    Lubię My Little Pony i&nbsp;jednorożce
+  </p>
+</main>
+<p class="hint">Przebijaj bańki!</p>
+
+<script>
+const COLORS = ['#f4364c', '#ff8a1f', '#ffd52e', '#3ecb5a', '#27b4f0', '#5a63f0', '#b14be6'];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, rand = (a, b) => a + Math.random() * (b - a);
+const ink = '#1d1830';
+
+// Imię narysowane od ręki, jako grube kreski
+const LETTERS = [
+  [22, -5, 'M12 118L22 26L56 84L90 24L104 118'], [142, 4, 'M66 78C54 54 14 58 14 90C14 122 54 122 66 94M68 62L70 118'], [232, -4, 'M14 62L16 118M16 84C22 62 38 56 54 66'],
+  [296, 5, 'M10 62L38 108M68 60L36 136C30 150 18 152 8 146'], [376, -5, 'M56 68C42 54 14 58 14 74C14 94 58 84 58 104C58 122 24 124 10 110'], [448, 4, 'M14 64L14 118M14 34L14 35'], [476, -3, 'M66 78C54 54 14 58 14 90C14 122 54 122 66 94M68 62L70 118']
+];
+const layer = (w, col, dx = 0, dy = 0) => LETTERS.map(([x, r, d], i) => `<path d="${d}" transform="translate(${x + dx} ${12 + dy}) rotate(${r} 40 90)" stroke="${col || COLORS[i]}" stroke-width="${w}"/>`).join('');
+document.getElementById('name').innerHTML = layer(42, ink, 0, 5) + layer(35, '#fff') + layer(25) + `<g opacity=".55">${layer(4, '#fff', -5, -6)}</g>`;
+
+// Tęcza z grubym konturem
+document.getElementById('bands').innerHTML = `<path d="M130 520A370 370 0 0 1 870 520" stroke="${ink}" stroke-width="192"/>` + COLORS.map((c, i) => { const r = 450 - i * 26.5; return `<path d="M${500 - r} 520A${r} ${r} 0 0 1 ${500 + r} 520" stroke="${c}" stroke-width="27"/>`; }).join('');
+
+function splash(x, y, n, colors = ['#fff']) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) {
+    const s = rand(8, 20), el = document.createElement('div'), a = i / n * 6.283 + rand(-.2, .2), d = rand(40, 110);
+    el.className = 'drop'; el.style.cssText = `left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;border-radius:50%;background:${colors[i % colors.length]};border:2.5px solid ${ink}`;
+    document.body.append(el);
+    el.animate([{ transform: 'scale(.3)' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(1)`, opacity: 1, offset: .6 }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d * 1.2 - 14}px) scale(0)`, opacity: 0 }], { duration: rand(450, 750), easing: 'ease-out' }).onfinish = () => el.remove();
+  }
+}
+function bubble(x = rand(3, 94) / 100 * innerWidth, y = 0, size = rand(34, 92)) {
+  if (document.querySelectorAll('.bubble').length > 26) return;
+  const b = document.createElement('button'); b.className = 'bubble'; b.type = 'button'; b.tabIndex = -1; b.setAttribute('aria-label', 'Bańka');
+  b.style.cssText = `left:${x}px;width:${size}px;height:${size}px;` + (y ? `bottom:${innerHeight - y}px` : '');
+  document.body.append(b);
+  const up = innerHeight + 260, w = rand(14, 40);
+  if (calm) { b.style.bottom = rand(10, 80) + '%'; }
+  else b.animate([0, 1, 2, 3, 4, 5, 6].map(i => ({ transform: `translate(${i % 2 ? w : -w}px, ${-up * i / 6}px) scale(${i % 2 ? '1.05,.95' : '.95,1.05'})` })), { duration: rand(9000, 15000) }).onfinish = () => b.remove();
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); const r = b.getBoundingClientRect(); b.remove(); splash(r.left + r.width / 2, r.top + r.height / 2, 10, ['#fff', '#d8f8ff', COLORS[Math.floor(rand(0, 7))]]); });
+}
+for (let i = 0; i < 6; i++) bubble(undefined, calm ? 0 : rand(.35, .95) * innerHeight);
+if (!calm) setInterval(() => { if (!document.hidden) bubble(); }, 1300);
+
+document.querySelectorAll('.horse').forEach(h => h.addEventListener('click', () => {
+  const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .3;
+  splash(x, y, 18, COLORS); for (let i = 0; i < 4; i++) setTimeout(bubble, i * 110, x + rand(-50, 30), y, rand(24, 54));
+  if (!calm) h.firstElementChild.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: .15 }, { transform: 'translateY(-16%) rotate(200deg) scale(.95,1.08)', offset: .55 }, { transform: 'rotate(360deg) scale(1.06,.94)', offset: .88 }, { transform: 'rotate(360deg)' }], { duration: 950, easing: 'ease-in-out' });
+}));
+document.body.addEventListener('pointerdown', e => { if (!e.target.closest('button')) for (let i = 0; i < 3; i++) setTimeout(bubble, i * 90, e.clientX - 20 + rand(-20, 20), e.clientY + 10, rand(18, 44)); });
+</script>
+</body>
+</html>
